@@ -26,7 +26,7 @@ BARS = [{"t": f"2026-11-24T{9 + i // 12:02d}:{(i % 12) * 5:02d}:00-05:00",
 
 class ParityAndDeploymentTests(unittest.TestCase):
     def test_allowlist_exact_and_no_owner_files(self):
-        self.assertEqual(len(checkout_parity.ALLOWLIST), 26)
+        self.assertEqual(len(checkout_parity.ALLOWLIST), 31)
         for rel in checkout_parity.ALLOWLIST:
             self.assertNotIn(".env", rel)
             self.assertNotIn("superpowers", rel)
@@ -102,6 +102,7 @@ class ParityAndDeploymentTests(unittest.TestCase):
                                   capture_output=True, text=True, timeout=60).stdout.strip()
         self.assertEqual(deploy.source_commit(WT), expected)
         self.assertEqual(len(expected), 7)
+        self.assertEqual(deploy.CERTIFIED_SOURCE_COMMIT, "75cddda")
 
     def test_registered_task_paths_from_inventory(self):
         source = (SCRIPTS / "operational_reliability.py").read_text(encoding="utf-8")

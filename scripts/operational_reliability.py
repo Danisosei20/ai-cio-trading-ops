@@ -7,12 +7,14 @@ inventory. Nothing here contacts a broker or submits an order.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from robinhood_tools.workflow_manifest import read_manifest
+from robinhood_tools.workflow_manifest import (  # noqa: E402
+    inspect_manifest, read_manifest)
 
 ET = ZoneInfo("America/New_York")
 WORKFLOWS = ("options-watch", "overnight", "flatten-verify",
@@ -108,6 +110,42 @@ def _rollback_available(root: Path, plan: dict) -> bool:
     return not bool(doc.get("partial"))
 
 
+def _parent_rcs() -> dict[str, int | None]:
+    """Read-only scheduler last results; unavailable off Windows."""
+    if os.name != "nt":
+        return {}
+    try:
+        script = ("$ErrorActionPreference='Stop'; Get-ScheduledTask | "
+                  "Where-Object { $_.TaskName -like 'AI-*' } | ForEach-Object { "
+                  "$n=$_.TaskName; $i=$_ | Get-ScheduledTaskInfo; "
+                  '"$n=$($i.LastTaskResult)" }"')
+        p = subprocess.run(["powershell.exe", "-NoLogo", "-NonInteractive",
+                            "-NoProfile", "-ExecutionPolicy", "Bypass",
+                            "-Command", script], capture_output=True, text=True,
+                           timeout=30)
+        out = {}
+        for line in p.stdout.splitlines():
+            if "=" in line:
+                name, value = line.split("=", 1)
+                try:
+                    out[name.strip()] = int(value.strip())
+                except ValueError:
+                    out[name.strip()] = None
+        return out
+    except Exception:  # noqa: BLE001 - fail closed
+        return {}
+
+
+def _scheduler_task_for(workflow: str) -> str:
+    mapping = {"options-watch": "AI-Desk-OptionsWatch-1510",
+               "overnight": "AI-Desk-OvernightEnter",
+               "flatten-verify": "AI-Desk-Flatten-1545",
+               "news": "AI-Desk-NewsReadout-1610",
+               "shadow-scoring": "AI-Desk-ScoreShadows-1630",
+               "intraday-loop": "AI-Desk-IntradayLoop"}
+    return mapping.get(workflow, "")
+
+
 def _enforcement_on() -> bool:
     try:
         from robinhood_tools.execution_authorization import (  # noqa: PLC0415
@@ -142,18 +180,38 @@ def operational_reliability_payload(
     champion = measures.get("champion_equivalent") or {}
     signals = _load(_latest(root, "outputs/reports/signals/*signal-factory*.json"))
     compare = _load(_latest(root, "outputs/reports/comparison/*scout-factory*.json"))
+    parent_rcs = _parent_rcs()
     rows = []
     for name in WORKFLOWS:
         doc = manifests.get(name) or {}
+        inspection = inspect_manifest(root, name, date)
         rows.append({
             "task": name,
             "status": doc.get("status", "NOT TESTED"),
+            "child_rc": doc.get("exit_code"),
+            "parent_rc": parent_rcs.get(_scheduler_task_for(name)),
             "exit_code": doc.get("exit_code"),
+            "started_at": doc.get("started_at"),
             "finished_at": doc.get("finished_at"),
+            "written_at": doc.get("written_at"),
             "run_id": doc.get("run_id"),
+            "schema_version": doc.get("schema_version", "NOT_VERIFIED"),
+            "signature_status": inspection["signature_status"],
+            "evidence_complete": bool(doc.get("evidence_complete")),
+            "source_revision": doc.get("source_revision", "NOT_VERIFIED"),
+            "execution_mode": doc.get("execution_mode", "NOT_VERIFIED"),
+            "broker_involvement": doc.get("broker_involvement", "none"),
+            "authorization_mode": doc.get("authorization_mode", "off"),
+            "warnings": inspection["warnings"],
             "error": doc.get("error", ""),
             "evidence": doc.get("evidence", {}),
         })
+    for row in rows:
+        if any(w in row["warnings"] for w in
+               ("STALE_MANIFEST", "SIGNATURE_INVALID", "MISSING_MANIFEST",
+                "CORRUPT_MANIFEST", "WRONG_TASK_OR_DATE")):
+            if row["status"] not in ("FAILED",):
+                row["status"] = "NOT TESTED"
     flatten = manifests.get("flatten-verify") or {}
     overnight = manifests.get("overnight") or {}
     research = {}
@@ -177,7 +235,11 @@ def operational_reliability_payload(
             }
     return {
         "status": ("unavailable" if no_manifests else
-                   "degraded" if any(r["status"] == "FAILED" for r in rows)
+                   "degraded" if (any(r["status"] == "FAILED" for r in rows) or
+                                  any(any(w in r["warnings"] for w in
+                                          ("STALE_MANIFEST", "SIGNATURE_INVALID",
+                                           "CORRUPT_MANIFEST", "WRONG_TASK_OR_DATE"))
+                                      for r in rows))
                    else "ok"),
         "generated_at": datetime.now(ET).isoformat(),
         "session_date": date,
@@ -188,6 +250,12 @@ def operational_reliability_payload(
         "last_successful": [r["finished_at"] for r in rows
                             if r["status"] in {"VERIFIED", "NO_ACTION_REQUIRED"}],
         "last_failed": [r["task"] for r in rows if r["status"] == "FAILED"],
+        "missing_manifests": sum(
+            1 for r in rows if "MISSING_MANIFEST" in r["warnings"]),
+        "invalid_signatures": sum(
+            1 for r in rows if r["signature_status"] == "INVALID"),
+        "stale_manifests": sum(
+            1 for r in rows if "STALE_MANIFEST" in r["warnings"]),
         "research_graph": {
             "status": reduced.get("status") if reduced else "NOT TESTED",
             "scope": reduced.get("scope") if reduced else "no graph artifact",
@@ -204,7 +272,9 @@ def operational_reliability_payload(
             "deployment_warning": ("Registered task commands point at the live checkout; "
                                    "worktree launcher fixes are not active until owner "
                                    "updates scheduler definitions"),
-            "parent_child_rc": "captured by hardened launchers; see certification report",
+            "parent_child_rc": {
+                r["task"]: {"child_rc": r["child_rc"],
+                            "parent_rc": r["parent_rc"]} for r in rows},
         },
         "signal_integrity": {
             "factory_status": "ok" if signals else "unavailable",

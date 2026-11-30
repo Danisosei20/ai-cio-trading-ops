@@ -1,0 +1,171 @@
+{
+  "track": "hardened_launcher_deployment",
+  "mode": "dry_run",
+  "source": "C:\\Users\\Danis Akoto\\.local\\share\\opencode\\worktree\\a2740b\\phase8-9c-manifests",
+  "destination": "C:\\Users\\Danis Akoto\\OneDrive\\Documents\\AI-trading\\ai-cio-trading-ops",
+  "planned_at": "2026-11-29T21:51:37.380457-05:00",
+  "owner_authorized": false,
+  "applied": false,
+  "active_window": false,
+  "running_tasks": [],
+  "actions": [
+    {
+      "component": "scripts/intraday_loop.bat",
+      "action": "COPY",
+      "source_sha256": "34ccb31a668f89c241ab3427c50347fb5dfd5f6314a7b17f893a7e71b9e5a694"
+    },
+    {
+      "component": "scripts/auto_trade_weekday.bat",
+      "action": "COPY",
+      "source_sha256": "72760dff88599f6eda103bb7c6b7d90f9b4a9cd7e27f7e698bda5f74b8536bcd"
+    },
+    {
+      "component": "scripts/flatten_1545.bat",
+      "action": "COPY",
+      "source_sha256": "b797a546d2bb0e9a7c6fe0928a1fc22637ec31f1e6eb2fa61a3bba4532df286b"
+    },
+    {
+      "component": "scripts/overnight_enter.bat",
+      "action": "COPY",
+      "source_sha256": "f4083b2137481973ce342fc1bd356072442e60d5760e66c670962a45541d2c7c"
+    },
+    {
+      "component": "scripts/overnight_exit.bat",
+      "action": "COPY",
+      "source_sha256": "da50fdcf24b990c8d30f80181ffca4a90c4253583d38cbc4c72fca05ec34a56b"
+    },
+    {
+      "component": "scripts/options_watch.bat",
+      "action": "COPY",
+      "source_sha256": "22bea1a1a628ef2248148b35db9f0950f49cc8ba7af7909423a074b9c9d96f6a"
+    },
+    {
+      "component": "scripts/news_daily.bat",
+      "action": "COPY",
+      "source_sha256": "ecd42f7da10f953ada49aaeaf69e07826a9940f9f0fbbc8996b9ef6ca537e837"
+    },
+    {
+      "component": "scripts/score_shadow.bat",
+      "action": "COPY",
+      "source_sha256": "bf1416fe26fcabbb66c90056349d1fcb5af395ab821a7e9200092de748b709bb"
+    },
+    {
+      "component": "scripts/watchdog_windows.bat",
+      "action": "COPY",
+      "source_sha256": "0cb49a2dcadbe3cfebe6817447bb7f2866e76d8df70c079bc04c1c6c4a37d9ae"
+    },
+    {
+      "component": "scripts/weekly_review.bat",
+      "action": "COPY",
+      "source_sha256": "fc594695b5f84c4638fe554aa5d39d6dc329c542aafc679024840c2d06386071"
+    },
+    {
+      "component": "scripts/daytrade_1030.bat",
+      "action": "COPY",
+      "source_sha256": "ca8bb702cab6cba843182a4703232f2c7ab050f9d897ce741593bf93b82e3df5"
+    },
+    {
+      "component": "scripts/office_server.bat",
+      "action": "COPY",
+      "source_sha256": "d3914d46f74c2087b78867132310258b236311a1aee32a802a785d70819fb430"
+    },
+    {
+      "component": "scripts/workflow_runner.py",
+      "action": "COPY",
+      "source_sha256": "100d08ff306925a7c7579ceefd8791411a88997612f87c6c5c68460ac0f23018"
+    },
+    {
+      "component": "scripts/flatten_verified.py",
+      "action": "COPY",
+      "source_sha256": "53a19a507b9047faca5c2954238b8d5d90308b14dcfd2cd495869a2e6ca29729"
+    },
+    {
+      "component": "scripts/flatten_daytrades.py",
+      "action": "COPY",
+      "source_sha256": "87c4fdbf1ee4642f5376ba22c648d41b08d4da6fe714fefedd539a65c5cec15c"
+    },
+    {
+      "component": "scripts/intraday_loop.py",
+      "action": "COPY",
+      "source_sha256": "eddda894e547dc2d6f78ddfefb26dc312e279efc96397cfac9130907e44f4fdd"
+    },
+    {
+      "component": "scripts/overnight_pilot.py",
+      "action": "COPY",
+      "source_sha256": "696f059e0324b888374b8506e84c77cf41b3a32f47b0635f26b8b5ac7b475abd"
+    },
+    {
+      "component": "scripts/operational_reliability.py",
+      "action": "COPY",
+      "source_sha256": "98de52932a45088bf6de1c4d9e62cc24d07f2816ea36064ec61c70b04f082be0"
+    },
+    {
+      "component": "scripts/daily_reliability_rehearsal.py",
+      "action": "COPY",
+      "source_sha256": "cbb02557509c16a5483cadb8c0b65839ad5f8a39908dfcc7f7166139ce8bba59"
+    },
+    {
+      "component": "scripts/champion_equiv_benchmark.py",
+      "action": "COPY",
+      "source_sha256": "e49ac065dd3f789020ab836798065012486878ef7b977a14ae4740926c85d160"
+    },
+    {
+      "component": "scripts/agent_office.py",
+      "action": "COPY",
+      "source_sha256": "74b211cdf4ffec461a99a5a3f3de6378580c27612d528e4ca0a4c1ec21eb50df"
+    },
+    {
+      "component": "scripts/data_sources.py",
+      "action": "COPY",
+      "source_sha256": "b92404876230c88360388976c8d647f5e8af83e9887418fffcace2f6092431c6"
+    },
+    {
+      "component": "scripts/wf_adapter.py",
+      "action": "COPY",
+      "source_sha256": "981f7efa7b3e156e06d63f4555a210e35e122e04b5add1123935cd082067dc54"
+    },
+    {
+      "component": "robinhood_tools/workflow_manifest.py",
+      "action": "COPY",
+      "source_sha256": "0af8bc55a49f6ecb3bdc05cb265d2a5c25122b7d064084fda1f804269d680172"
+    },
+    {
+      "component": "robinhood_tools/workflow_contracts.py",
+      "action": "COPY",
+      "source_sha256": "3b4d4088db1d55bf8d78d1ecd341abaf21b82350a4f12951b33f3ed81c72ba69"
+    },
+    {
+      "component": "robinhood_tools/market_snapshot.py",
+      "action": "COPY",
+      "source_sha256": "d412731c60382f59607f4f50354c2253a7f2e8a76253de134a1dfb81491b68ef"
+    },
+    {
+      "component": "web/agent-office/trading.html",
+      "action": "COPY",
+      "source_sha256": "560ecdc5fbc693305e602f77865ff3a023ba6b867772c8a62205a50742560c85"
+    },
+    {
+      "component": "docs/specs/intraday-setups/v1.0.0/SPEC.md",
+      "action": "COPY",
+      "source_sha256": "68f55225eec0917c724afe876bf87511b5ccd4e107b3ecea424d5010b18b7dd8"
+    },
+    {
+      "component": "docs/adr/0001-deterministic-gate-ai-research-only.md",
+      "action": "SKIP",
+      "reason": "already matching"
+    },
+    {
+      "component": "docs/adr/0002-execution-authorization-protocol.md",
+      "action": "SKIP",
+      "reason": "already matching"
+    },
+    {
+      "component": "docs/certification/phase-8-9-signal-expiration.json",
+      "action": "COPY",
+      "source_sha256": "dfbc321632bafc2e2bf0e6d1bfcb32461d34b9f3973efc4990d37797190daee2"
+    }
+  ],
+  "secrets_touched": false,
+  "scheduler_modified": false,
+  "rollback": "Use --rollback <backup-manifest.json> with --owner-authorized"
+}

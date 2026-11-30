@@ -20,7 +20,7 @@ if errorlevel 1 (
 echo.>>outputs\intraday.log
 echo === intraday loop started %DATE% %TIME% ===>>outputs\intraday.log
 REM Do not edit this launcher between 09:45 and 16:05 ET; cmd.exe seeks by byte offset.
-"%TA_PY%" scripts\intraday_loop.py --interval 45 --start 10:00 --end 15:30>>outputs\intraday.log 2>&1
+"%TA_PY%" scripts\wf_adapter.py --task intraday-loop --launcher intraday_loop.bat --python "%TA_PY%" --script scripts\intraday_loop.py --arg --interval --arg 45 --arg --start --arg 10:00 --arg --end --arg 15:30 --contract intraday-loop --timeout 21600 --no-require-artifact --strict-run-id>>outputs\intraday.log 2>&1
 set LOOP_RC=%ERRORLEVEL%
 echo === intraday loop done rc=%LOOP_RC% %DATE% %TIME% ===>>outputs\intraday.log
 "%TA_PY%" scripts\flatten_daytrades.py>>outputs\intraday.log 2>&1
