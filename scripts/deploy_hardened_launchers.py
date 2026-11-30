@@ -51,7 +51,7 @@ def running_ai_tasks() -> list[str]:
         return ["<scheduler query unavailable>"]
 
 
-CERTIFIED_SOURCE_COMMIT = "75cddda"
+CERTIFIED_SOURCE_COMMIT = "5282e45"
 
 
 def source_commit(source: Path) -> str:
@@ -161,6 +161,7 @@ def apply(source: Path, destination: Path, *, backup_root: Path,
                                        "pre_deploy_sha256": None})
         write_manifest()  # persist the backup record before the risky replace
         temp = dst.with_name(dst.name + "." + uuid.uuid4().hex + ".tmp")
+        temp.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src, temp)
         os.replace(temp, dst)
         if sha256(dst) != expected:

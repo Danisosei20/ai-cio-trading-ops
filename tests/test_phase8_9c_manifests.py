@@ -191,7 +191,7 @@ class ContractTests(unittest.TestCase):
 class DeploymentAndDashboardTests(unittest.TestCase):
     def test_allowlist_and_pin_recertified(self):
         self.assertEqual(len(checkout_parity.ALLOWLIST), 31)
-        self.assertEqual(deploy.CERTIFIED_SOURCE_COMMIT, "75cddda")
+        self.assertEqual(deploy.CERTIFIED_SOURCE_COMMIT, "5282e45")
         self.assertIn("scripts/data_sources.py", checkout_parity.ALLOWLIST)
         self.assertIn("docs/certification/phase-8-9-signal-expiration.json",
                       checkout_parity.ALLOWLIST)
