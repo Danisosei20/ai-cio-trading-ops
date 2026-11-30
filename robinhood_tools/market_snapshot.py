@@ -24,6 +24,7 @@ SYMBOL_RE = re.compile(r"^[A-Z0-9]{1,10}(\.[A-Z0-9]{1,3})?$")
 ROOT_REL = Path("outputs/market_snapshots")
 STRATEGY_VERSION = "phase8.5-snapshots-v1"
 _KEY_CACHE: bytes | None = None
+_KEY_SOURCE: str = "none"
 
 
 class SnapshotError(ValueError):
@@ -35,9 +36,11 @@ def snapshot_key() -> bytes:
     global _KEY_CACHE
     if _KEY_CACHE is not None:
         return _KEY_CACHE
+    global _KEY_SOURCE
     from_env = os.environ.get("CIO_SNAPSHOT_HMAC_KEY", "").encode("utf-8")
     if from_env:
         _KEY_CACHE = from_env
+        _KEY_SOURCE = "env"
         return _KEY_CACHE
     path = Path.home() / ".cio" / "snapshot_hmac.key"
     try:
@@ -49,9 +52,17 @@ def snapshot_key() -> bytes:
             except OSError:
                 pass
         _KEY_CACHE = path.read_bytes()
+        _KEY_SOURCE = "file"
     except OSError:
         _KEY_CACHE = secrets.token_bytes(32)  # process-local fallback
+        _KEY_SOURCE = "process-local"
     return _KEY_CACHE
+
+
+def key_source() -> str:
+    """Where the active signing key came from; never returns key bytes."""
+    snapshot_key()
+    return _KEY_SOURCE
 
 
 def canonical_hash(doc: dict, key: bytes | None = None) -> str:

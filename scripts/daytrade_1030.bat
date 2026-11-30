@@ -17,9 +17,9 @@ if errorlevel 1 (
 )
 echo.>>outputs\daytrade.log
 echo === daytrade session %DATE% %TIME% ===>>outputs\daytrade.log
-"%TA_PY%" scripts\daytrade_scout.py>>outputs\daytrade.log 2>&1
+"%TA_PY%" scripts\wf_adapter.py --task scanner --launcher daytrade_1030.bat --python "%TA_PY%" --script scripts\daytrade_scout.py --contract scanner --no-require-artifact --strict-run-id>>outputs\daytrade.log 2>&1
 set SCOUT_RC=%ERRORLEVEL%
-"%TA_PY%" scripts\tradingagents_paper_auto.py --day-trade --quick-model nvidia/nemotron-3.5-lightning-30b-a3b --deep-model nvidia/nemotron-3.5-lightning-30b-a3b --max-notional 2000>>outputs\daytrade.log 2>&1
+"%TA_PY%" scripts\wf_adapter.py --task judge --launcher daytrade_1030.bat --python "%TA_PY%" --script scripts\tradingagents_paper_auto.py --arg --day-trade --arg --quick-model --arg nvidia/nemotron-3.5-lightning-30b-a3b --arg --deep-model --arg nvidia/nemotron-3.5-lightning-30b-a3b --arg --max-notional --arg 2000 --contract judge --timeout 3600 --no-require-artifact --strict-run-id>>outputs\daytrade.log 2>&1
 set JUDGE_RC=%ERRORLEVEL%
 echo === daytrade session done rc=%SCOUT_RC%/%JUDGE_RC% %DATE% %TIME% ===>>outputs\daytrade.log
 if not "%SCOUT_RC%"=="0" exit /b %SCOUT_RC%

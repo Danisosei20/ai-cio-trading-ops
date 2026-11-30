@@ -259,7 +259,7 @@ class RunnerTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         text = (root / "scripts" / "auto_trade_weekday.bat").read_text(
             encoding="utf-8", errors="replace")
-        self.assertIn("desk_orchestrator.py --slot 0945", text)
+        self.assertIn("--script scripts\\desk_orchestrator.py --arg --slot --arg 0945", text)
         for line in text.splitlines():
             command = line.strip()
             if command and not command.upper().startswith("REM"):

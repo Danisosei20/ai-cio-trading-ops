@@ -31,7 +31,7 @@ echo === auto trade run started %DATE% %TIME% ===>>%LOG%
 
 REM Stages 1-9 now run inside the orchestrator as named agents. It records
 REM one immutable decision.json per run and never places an order at 09:45.
-"%TA_PY%" scripts\desk_orchestrator.py --slot 0945>>%LOG% 2>&1
+"%TA_PY%" scripts\wf_adapter.py --task research --launcher auto_trade_weekday.bat --python "%TA_PY%" --script scripts\desk_orchestrator.py --arg --slot --arg 0945 --contract research --no-require-artifact --strict-run-id>>%LOG% 2>&1
 set ORCH_RC=%ERRORLEVEL%
 
 echo === auto trade run finished %DATE% %TIME% ===>>%LOG%

@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from robinhood_tools import workflow_contracts
 from robinhood_tools.workflow_manifest import (FAILED, VERIFIED,
                                                write_manifest)
 
@@ -25,6 +26,8 @@ ET = ZoneInfo("America/New_York")
 KV_REDACT = re.compile(
     r"(?i)(api[_-]?key|secret|token|password|bearer)\s*[:=]\s*\S+")
 AUTH_REDACT = re.compile(r"(?i)(authorization\s*[:=]\s*bearer\s+)\S+")
+ENV_KEY_REDACT = re.compile(
+    r"(?i)(cio[_-]?snapshot[_-]?hmac[_-]?key)\s*[:=]\s*\S+")
 TOKEN_REDACT = re.compile(r"(?:AKIA|ASIA)[0-9A-Z]{12,}"
                           r"|\bnvidia_[a-z0-9_]{20,}\b"
                           r"|\bxox[baprs]-[A-Za-z0-9-]{10,}\b")
@@ -34,6 +37,7 @@ def redact(text: str) -> str:
     value = KV_REDACT.sub(
         lambda m: m.group(0).split(":", 1)[0].split("=", 1)[0] + "=<redacted>",
         str(text or ""))
+    value = ENV_KEY_REDACT.sub(lambda m: m.group(1) + "=<redacted>", value)
     value = AUTH_REDACT.sub(lambda m: m.group(1) + "<redacted>", value)
     return TOKEN_REDACT.sub("<redacted>", value)[:4000]
 
@@ -42,7 +46,10 @@ def run_stage(root: Path, *, task: str, date: str, mode: str,
               command: list[str], timeout: float | None,
               expect_artifact: str | None,
               require_artifact: bool = True,
-              expected_python: str | None = None) -> dict:
+              expected_python: str | None = None,
+              contract: str = "generic", launcher: str = "",
+              parent_result: dict | None = None,
+              strict_run_id: bool = False) -> dict:
     started = datetime.now(timezone.utc).isoformat()
     start_epoch = time.time()
     run_id = (f"{task}-{datetime.now(ET).strftime('%H%M%S%f')}"
@@ -63,8 +70,11 @@ def run_stage(root: Path, *, task: str, date: str, mode: str,
         if not interpreter_ok:
             raise FileNotFoundError(
                 f"interpreter missing or not the expected venv: {command[0]}")
+        child_env = dict(os.environ)
+        child_env.pop("CIO_SNAPSHOT_HMAC_KEY", None)
         proc = subprocess.Popen(
-            command, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            command, cwd=root, env=child_env,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             creationflags=(subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0),
             encoding="utf-8", errors="replace")
         out, err = proc.communicate(timeout=timeout)
@@ -111,6 +121,14 @@ def run_stage(root: Path, *, task: str, date: str, mode: str,
                      f"postcondition artifact missing, empty, stale or "
                      f"future-dated: {expect_artifact}")
     status = VERIFIED if (rc == 0 and artifact_ok and not error) else FAILED
+    contract_spec = workflow_contracts.get(contract)
+    if require_artifact and not contract_spec.get("require_artifact", True):
+        artifact_ok = True  # contract explicitly has no fresh file artifact
+        error = "" if error.startswith("postcondition artifact missing") else error
+        status = VERIFIED if (rc == 0 and not error) else FAILED
+    status, error, classified = workflow_contracts.evaluate(
+        contract, status=status, rc=rc, artifact_ok=artifact_ok,
+        mode=mode, error=error)
     if status == FAILED and not rc:
         rc = 1
     finished = datetime.now(timezone.utc).isoformat()
@@ -123,8 +141,12 @@ def run_stage(root: Path, *, task: str, date: str, mode: str,
                   "artifact_ok": artifact_ok,
                   "interpreter": command[0],
                   "interpreter_ok": interpreter_ok,
-                  "run_id": run_id},
-        error=error)
+                  "run_id": run_id,
+                  **classified},
+        error=error, launcher=launcher, parent_result=parent_result,
+        broker_involvement=classified["broker_involvement"],
+        authorization_mode=classified["authorization_mode"],
+        contract=contract, strict_run_id=strict_run_id)
     print(json.dumps({"task": task, "status": status, "exit_code": rc,
                       "manifest": result}))
     return {"status": status, "exit_code": rc}
@@ -143,6 +165,13 @@ def main(argv=None) -> int:
     ap.add_argument("--require-artifact", action=argparse.BooleanOptionalAction,
                     default=True)
     ap.add_argument("--expected-python", default=None)
+    ap.add_argument("--contract", default="generic",
+                    choices=sorted(workflow_contracts.CONTRACTS))
+    ap.add_argument("--launcher", default="")
+    ap.add_argument("--parent-task", default="")
+    ap.add_argument("--parent-rc", type=int, default=None)
+    ap.add_argument("--parent-status", default="")
+    ap.add_argument("--strict-run-id", action="store_true")
     ap.add_argument("--root", type=Path,
                     default=Path(__file__).resolve().parents[1])
     args = ap.parse_args(argv)
@@ -151,7 +180,11 @@ def main(argv=None) -> int:
         command=[args.python, args.script, *args.arg],
         timeout=args.timeout, expect_artifact=args.expect_artifact,
         require_artifact=args.require_artifact,
-        expected_python=args.expected_python)
+        expected_python=args.expected_python, contract=args.contract,
+        launcher=args.launcher,
+        parent_result={"task": args.parent_task, "rc": args.parent_rc,
+                       "status": args.parent_status} if args.parent_task else {},
+        strict_run_id=args.strict_run_id)
     return 0 if result["status"] == VERIFIED else int(result["exit_code"] or 1)
 
 

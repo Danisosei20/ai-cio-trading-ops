@@ -39,16 +39,19 @@ def active_window(now: datetime | None = None) -> bool:
 def running_ai_tasks() -> list[str]:
     if os.name != "nt":
         return []  # no Windows Task Scheduler on this host
-    script = "Get-ScheduledTask | Where-Object { $_.State -eq 'Running' -and $_.TaskName -like 'AI-*' } | Select-Object -ExpandProperty TaskName"
+    script = ("$ErrorActionPreference='Stop'; Get-ScheduledTask | "
+              "Where-Object { $_.State -eq 'Running' -and $_.TaskName -like 'AI-*' } | "
+              "ForEach-Object { $_.TaskName }")
     try:
-        p = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
-                            "-Command", script], capture_output=True, text=True, timeout=30)
+        p = subprocess.run(["powershell.exe", "-NoLogo", "-NonInteractive", "-NoProfile",
+                            "-ExecutionPolicy", "Bypass", "-Command", script],
+                       capture_output=True, text=True, timeout=30)
         return [line.strip() for line in p.stdout.splitlines() if line.strip()]
     except Exception:  # noqa: BLE001 - unknown state fails closed
         return ["<scheduler query unavailable>"]
 
 
-CERTIFIED_SOURCE_COMMIT = "1c5dc8c"
+CERTIFIED_SOURCE_COMMIT = "75cddda"
 
 
 def source_commit(source: Path) -> str:
@@ -113,8 +116,10 @@ def apply(source: Path, destination: Path, *, backup_root: Path,
     if active_window(now):
         result["error"] = "refuse to replace batch files during 09:45-16:05 ET"
         return result
-    if result["running_tasks"]:
+    current_tasks = running_ai_tasks()
+    if current_tasks:
         result["error"] = "refuse to deploy while AI tasks are running"
+        result["running_tasks"] = current_tasks
         return result
     backup = backup_root / (datetime.now(ET).strftime("%Y%m%d-%H%M%S")
                             + "-" + uuid.uuid4().hex[:6])

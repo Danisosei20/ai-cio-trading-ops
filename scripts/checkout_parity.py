@@ -27,10 +27,13 @@ ALLOWLIST = (
     "scripts/overnight_pilot.py", "scripts/operational_reliability.py",
     "scripts/daily_reliability_rehearsal.py",
     "scripts/champion_equiv_benchmark.py", "scripts/agent_office.py",
-    "robinhood_tools/workflow_manifest.py", "web/agent-office/trading.html",
+    "scripts/data_sources.py", "scripts/wf_adapter.py",
+    "robinhood_tools/workflow_manifest.py", "robinhood_tools/workflow_contracts.py",
+    "robinhood_tools/market_snapshot.py", "web/agent-office/trading.html",
     "docs/specs/intraday-setups/v1.0.0/SPEC.md",
     "docs/adr/0001-deterministic-gate-ai-research-only.md",
     "docs/adr/0002-execution-authorization-protocol.md",
+    "docs/certification/phase-8-9-signal-expiration.json",
 )
 
 MATCH = "MATCH"

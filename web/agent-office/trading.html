@@ -993,6 +993,9 @@
       var d = await res.json();
       if (!d || !d.workflows) { unavailable(d && d.reason); return; }
       statusEl.textContent = d.session_date + " · evidence: " + d.status
+        + " · missing: " + (d.missing_manifests || 0)
+        + " · stale: " + (d.stale_manifests || 0)
+        + " · invalid: " + (d.invalid_signatures || 0)
         + " · last failed: " + ((d.last_failed || []).join(", ") || "none");
       var graph = d.research_graph || {};
       var research = d.research || {};
@@ -1028,15 +1031,22 @@
         html += "<tr><td>" + esc(metrics[i][0]) + "</td><td>" + esc(metrics[i][1]) + "</td></tr>";
       }
       html += "</tbody></table></div><div class='side'>";
-      html += "<table><thead><tr><th>Workflow</th><th>Status</th><th>Exit</th><th>Finished</th></tr></thead><tbody>";
+      html += "<table><thead><tr><th>Workflow</th><th>Status</th><th>Signature</th>"
+        + "<th>Child RC</th><th>Parent RC</th><th>Rev</th><th>Mode</th>"
+        + "<th>Broker</th><th>Run ID</th><th>Finished</th><th>Warnings</th>"
+        + "</tr></thead><tbody>";
       var rows = d.workflows || [];
       for (var j = 0; j < rows.length; j++) {
         var row = rows[j];
         var tag = row.status === "FAILED" ? "tag err"
           : row.status === "VERIFIED" || row.status === "NO_ACTION_REQUIRED" ? "tag ok" : "tag block";
         html += "<tr><td>" + esc(row.task) + "</td><td><span class='" + tag + "'>"
-          + esc(row.status) + "</span></td><td>" + esc(row.exit_code)
-          + "</td><td>" + esc(row.finished_at) + "</td></tr>";
+          + esc(row.status) + "</span></td><td>" + esc(row.signature_status)
+          + "</td><td>" + esc(row.child_rc) + "</td><td>" + esc(row.parent_rc)
+          + "</td><td>" + esc(row.source_revision) + "</td><td>" + esc(row.execution_mode)
+          + "</td><td>" + esc(row.broker_involvement) + "</td><td>" + esc(row.run_id)
+          + "</td><td>" + esc(row.finished_at) + "</td><td>"
+          + esc((row.warnings || []).join(", ")) + "</td></tr>";
       }
       html += "</tbody></table></div></div>";
       bodyEl.innerHTML = html;

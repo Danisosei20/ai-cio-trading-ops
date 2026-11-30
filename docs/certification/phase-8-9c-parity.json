@@ -1,0 +1,251 @@
+{
+  "track": "checkout_parity",
+  "generated_at": "2026-11-29T21:51:36.007919",
+  "source": "C:\\Users\\Danis Akoto\\.local\\share\\opencode\\worktree\\a2740b\\phase8-9c-manifests",
+  "destination": "C:\\Users\\Danis Akoto\\OneDrive\\Documents\\AI-trading\\ai-cio-trading-ops",
+  "counts": {
+    "DEPLOYMENT_REQUIRED": 29,
+    "MATCH": 2
+  },
+  "rows": [
+    {
+      "component": "scripts/intraday_loop.bat",
+      "source_sha256": "34ccb31a668f89c241ab3427c50347fb5dfd5f6314a7b17f893a7e71b9e5a694",
+      "destination_sha256": "288986510933149cbeb35079c0d1ca7a2a010273f566cb07d8aedcc0d599535c",
+      "last_modified_utc": "2026-11-24T16:31:42.065778+00:00",
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "hash differs; reviewed source is newer"
+    },
+    {
+      "component": "scripts/auto_trade_weekday.bat",
+      "source_sha256": "72760dff88599f6eda103bb7c6b7d90f9b4a9cd7e27f7e698bda5f74b8536bcd",
+      "destination_sha256": "e6bb4616a2671d5fd6e2f3e68d4d464f95d643b3da2631d885d04327d60d2f56",
+      "last_modified_utc": "2026-11-24T16:31:42.061867+00:00",
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "hash differs; reviewed source is newer"
+    },
+    {
+      "component": "scripts/flatten_1545.bat",
+      "source_sha256": "b797a546d2bb0e9a7c6fe0928a1fc22637ec31f1e6eb2fa61a3bba4532df286b",
+      "destination_sha256": "0c0cba72c3865c27c44216de7239da76c00b262ecf2023b25793f78d6fc6f4f4",
+      "last_modified_utc": "2026-10-30T16:00:09.360176+00:00",
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "hash differs; reviewed source is newer"
+    },
+    {
+      "component": "scripts/overnight_enter.bat",
+      "source_sha256": "f4083b2137481973ce342fc1bd356072442e60d5760e66c670962a45541d2c7c",
+      "destination_sha256": "7931efeb68d51d0c17a83727a0e64ff73193122e27d064004bd33cfb412af410",
+      "last_modified_utc": "2026-11-17T00:48:14.712330+00:00",
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "hash differs; reviewed source is newer"
+    },
+    {
+      "component": "scripts/overnight_exit.bat",
+      "source_sha256": "da50fdcf24b990c8d30f80181ffca4a90c4253583d38cbc4c72fca05ec34a56b",
+      "destination_sha256": "a8c046b991b9889b6e86d4abdcda5c9e0aae145bbcf8eac920f62940d3fc128c",
+      "last_modified_utc": "2026-11-04T19:48:35.601797+00:00",
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "hash differs; reviewed source is newer"
+    },
+    {
+      "component": "scripts/options_watch.bat",
+      "source_sha256": "22bea1a1a628ef2248148b35db9f0950f49cc8ba7af7909423a074b9c9d96f6a",
+      "destination_sha256": "ea0c85efd9dcc85567aa04a5095bc33b821e5dd446aa209d9588de690cec8c86",
+      "last_modified_utc": "2026-11-17T00:12:43.576436+00:00",
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "hash differs; reviewed source is newer"
+    },
+    {
+      "component": "scripts/news_daily.bat",
+      "source_sha256": "ecd42f7da10f953ada49aaeaf69e07826a9940f9f0fbbc8996b9ef6ca537e837",
+      "destination_sha256": "8f1b0aa838a22b029fc68d66623c71af546d738aeec231758191d5a5c7fa685d",
+      "last_modified_utc": "2026-11-23T02:54:47.261393+00:00",
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "hash differs; reviewed source is newer"
+    },
+    {
+      "component": "scripts/score_shadow.bat",
+      "source_sha256": "bf1416fe26fcabbb66c90056349d1fcb5af395ab821a7e9200092de748b709bb",
+      "destination_sha256": "3e1556a710fa6c1d68b43d1909c9f69462ec6b7a9cb85d7a023aedece5cc74e2",
+      "last_modified_utc": "2026-11-24T16:31:42.069704+00:00",
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "hash differs; reviewed source is newer"
+    },
+    {
+      "component": "scripts/watchdog_windows.bat",
+      "source_sha256": "0cb49a2dcadbe3cfebe6817447bb7f2866e76d8df70c079bc04c1c6c4a37d9ae",
+      "destination_sha256": "8802805be45e3a151800adb6ecbb846ac268f94cc59cedafe2fd0b58bf25e7a2",
+      "last_modified_utc": "2026-10-26T01:14:40.344976+00:00",
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "hash differs; reviewed source is newer"
+    },
+    {
+      "component": "scripts/weekly_review.bat",
+      "source_sha256": "fc594695b5f84c4638fe554aa5d39d6dc329c542aafc679024840c2d06386071",
+      "destination_sha256": "c9eb15e9ff25d7bc4a80826bfa71f4503e543607acfe022951c31df8724a94d4",
+      "last_modified_utc": "2026-10-27T00:10:30.737387+00:00",
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "hash differs; reviewed source is newer"
+    },
+    {
+      "component": "scripts/daytrade_1030.bat",
+      "source_sha256": "ca8bb702cab6cba843182a4703232f2c7ab050f9d897ce741593bf93b82e3df5",
+      "destination_sha256": "0a5fd351c0d02fc37ca860efdead6fe81d6f311c612b864d1f020558691c35aa",
+      "last_modified_utc": "2026-11-24T16:31:42.062761+00:00",
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "hash differs; reviewed source is newer"
+    },
+    {
+      "component": "scripts/office_server.bat",
+      "source_sha256": "d3914d46f74c2087b78867132310258b236311a1aee32a802a785d70819fb430",
+      "destination_sha256": "02403c0d80aa5a3b36d36cc4758a7db3b08da27ea96e61bd7aed6ed67f5a0b06",
+      "last_modified_utc": "2026-11-17T18:18:08.618419+00:00",
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "hash differs; reviewed source is newer"
+    },
+    {
+      "component": "scripts/workflow_runner.py",
+      "source_sha256": "100d08ff306925a7c7579ceefd8791411a88997612f87c6c5c68460ac0f23018",
+      "destination_sha256": null,
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "destination missing"
+    },
+    {
+      "component": "scripts/flatten_verified.py",
+      "source_sha256": "53a19a507b9047faca5c2954238b8d5d90308b14dcfd2cd495869a2e6ca29729",
+      "destination_sha256": null,
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "destination missing"
+    },
+    {
+      "component": "scripts/flatten_daytrades.py",
+      "source_sha256": "87c4fdbf1ee4642f5376ba22c648d41b08d4da6fe714fefedd539a65c5cec15c",
+      "destination_sha256": "719e1faf2dc69558a069f648ab2a4203112f2ad0ed0b51e0923475073b541734",
+      "last_modified_utc": "2026-11-24T02:06:20.950772+00:00",
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "hash differs; reviewed source is newer"
+    },
+    {
+      "component": "scripts/intraday_loop.py",
+      "source_sha256": "eddda894e547dc2d6f78ddfefb26dc312e279efc96397cfac9130907e44f4fdd",
+      "destination_sha256": "8457ed7a40ad2bdb79d9a2d296a875530fcb7dc4cd223def7378845f3fc2ee91",
+      "last_modified_utc": "2026-11-24T02:06:20.951771+00:00",
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "hash differs; reviewed source is newer"
+    },
+    {
+      "component": "scripts/overnight_pilot.py",
+      "source_sha256": "696f059e0324b888374b8506e84c77cf41b3a32f47b0635f26b8b5ac7b475abd",
+      "destination_sha256": "e689807d0a08190c9b8bbe88c8a6605936f695e59b3bcbb9a13a80542227448e",
+      "last_modified_utc": "2026-11-24T21:46:53.121664+00:00",
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "hash differs; reviewed source is newer"
+    },
+    {
+      "component": "scripts/operational_reliability.py",
+      "source_sha256": "98de52932a45088bf6de1c4d9e62cc24d07f2816ea36064ec61c70b04f082be0",
+      "destination_sha256": null,
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "destination missing"
+    },
+    {
+      "component": "scripts/daily_reliability_rehearsal.py",
+      "source_sha256": "cbb02557509c16a5483cadb8c0b65839ad5f8a39908dfcc7f7166139ce8bba59",
+      "destination_sha256": null,
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "destination missing"
+    },
+    {
+      "component": "scripts/champion_equiv_benchmark.py",
+      "source_sha256": "e49ac065dd3f789020ab836798065012486878ef7b977a14ae4740926c85d160",
+      "destination_sha256": null,
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "destination missing"
+    },
+    {
+      "component": "scripts/agent_office.py",
+      "source_sha256": "74b211cdf4ffec461a99a5a3f3de6378580c27612d528e4ca0a4c1ec21eb50df",
+      "destination_sha256": "54e9082512dec23dcad6c707fceeb411c185db5ee779ebddb6b53371710a9198",
+      "last_modified_utc": "2026-11-24T21:46:53.121664+00:00",
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "hash differs; reviewed source is newer"
+    },
+    {
+      "component": "scripts/data_sources.py",
+      "source_sha256": "b92404876230c88360388976c8d647f5e8af83e9887418fffcace2f6092431c6",
+      "destination_sha256": null,
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "destination missing"
+    },
+    {
+      "component": "scripts/wf_adapter.py",
+      "source_sha256": "981f7efa7b3e156e06d63f4555a210e35e122e04b5add1123935cd082067dc54",
+      "destination_sha256": null,
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "destination missing"
+    },
+    {
+      "component": "robinhood_tools/workflow_manifest.py",
+      "source_sha256": "0af8bc55a49f6ecb3bdc05cb265d2a5c25122b7d064084fda1f804269d680172",
+      "destination_sha256": null,
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "destination missing"
+    },
+    {
+      "component": "robinhood_tools/workflow_contracts.py",
+      "source_sha256": "3b4d4088db1d55bf8d78d1ecd341abaf21b82350a4f12951b33f3ed81c72ba69",
+      "destination_sha256": null,
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "destination missing"
+    },
+    {
+      "component": "robinhood_tools/market_snapshot.py",
+      "source_sha256": "d412731c60382f59607f4f50354c2253a7f2e8a76253de134a1dfb81491b68ef",
+      "destination_sha256": "7a42f679a362091c1805a2fb0b20b719bed5ad12c9edced0ca81c40b1849229d",
+      "last_modified_utc": "2026-11-24T23:31:46.924151+00:00",
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "hash differs; reviewed source is newer"
+    },
+    {
+      "component": "web/agent-office/trading.html",
+      "source_sha256": "560ecdc5fbc693305e602f77865ff3a023ba6b867772c8a62205a50742560c85",
+      "destination_sha256": "60517ead388ab4f7cf535f856069e8abba892a9cf87f301194262db31fe6ede3",
+      "last_modified_utc": "2026-11-24T23:31:46.924151+00:00",
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "hash differs; reviewed source is newer"
+    },
+    {
+      "component": "docs/specs/intraday-setups/v1.0.0/SPEC.md",
+      "source_sha256": "68f55225eec0917c724afe876bf87511b5ccd4e107b3ecea424d5010b18b7dd8",
+      "destination_sha256": null,
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "destination missing"
+    },
+    {
+      "component": "docs/adr/0001-deterministic-gate-ai-research-only.md",
+      "source_sha256": "bc6ff8ccdbbce7703e63960195b69589c90553dffbd7589dbfb097f816178cf1",
+      "destination_sha256": "bc6ff8ccdbbce7703e63960195b69589c90553dffbd7589dbfb097f816178cf1",
+      "last_modified_utc": "2026-11-23T02:13:33.985711+00:00",
+      "classification": "MATCH",
+      "reason": "hash identical"
+    },
+    {
+      "component": "docs/adr/0002-execution-authorization-protocol.md",
+      "source_sha256": "d02079fad23377a1d42ade06c7d39f2782351171e6c99825cf13b7e5dc8cd70f",
+      "destination_sha256": "d02079fad23377a1d42ade06c7d39f2782351171e6c99825cf13b7e5dc8cd70f",
+      "last_modified_utc": "2026-11-24T01:11:28.005307+00:00",
+      "classification": "MATCH",
+      "reason": "hash identical"
+    },
+    {
+      "component": "docs/certification/phase-8-9-signal-expiration.json",
+      "source_sha256": "dfbc321632bafc2e2bf0e6d1bfcb32461d34b9f3973efc4990d37797190daee2",
+      "destination_sha256": null,
+      "classification": "DEPLOYMENT_REQUIRED",
+      "reason": "destination missing"
+    }
+  ],
+  "secret_policy": "names and hashes only; no secret files opened or copied",
+  "scheduler_policy": "no registered task modified"
+}
