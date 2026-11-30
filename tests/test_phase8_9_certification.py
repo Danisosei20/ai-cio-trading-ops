@@ -102,7 +102,7 @@ class ParityAndDeploymentTests(unittest.TestCase):
                                   capture_output=True, text=True, timeout=60).stdout.strip()
         self.assertEqual(deploy.source_commit(WT), expected)
         self.assertEqual(len(expected), 7)
-        self.assertEqual(deploy.CERTIFIED_SOURCE_COMMIT, "75cddda")
+        self.assertEqual(deploy.CERTIFIED_SOURCE_COMMIT, "5282e45")
 
     def test_registered_task_paths_from_inventory(self):
         source = (SCRIPTS / "operational_reliability.py").read_text(encoding="utf-8")
