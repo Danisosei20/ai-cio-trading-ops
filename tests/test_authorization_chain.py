@@ -43,16 +43,20 @@ class AuthorizationChainTests(unittest.TestCase):
                              auth["authorization_id"])
 
     def test_judge_command_carries_authorization_id(self):
-        with mock.patch.object(intraday_loop, "_log"), \
-             mock.patch.object(intraday_loop.subprocess, "run") as run:
+        with tempfile.TemporaryDirectory() as td, \
+                mock.patch.object(intraday_loop, "ROOT", Path(td)), \
+                mock.patch.object(intraday_loop, "_log"), \
+                mock.patch.object(intraday_loop.subprocess, "run") as run:
             intraday_loop.run_judge(["AAPL"], dry_run=True, authorization_id="auth-123")
         cmd = run.call_args.args[0]
         self.assertIn("--authorization-id", cmd)
         self.assertEqual(cmd[cmd.index("--authorization-id") + 1], "auth-123")
 
     def test_judge_command_without_id_has_no_flag(self):
-        with mock.patch.object(intraday_loop, "_log"), \
-             mock.patch.object(intraday_loop.subprocess, "run") as run:
+        with tempfile.TemporaryDirectory() as td, \
+                mock.patch.object(intraday_loop, "ROOT", Path(td)), \
+                mock.patch.object(intraday_loop, "_log"), \
+                mock.patch.object(intraday_loop.subprocess, "run") as run:
             intraday_loop.run_judge(["AAPL"], dry_run=True)
         self.assertNotIn("--authorization-id", run.call_args.args[0])
 

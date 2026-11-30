@@ -165,6 +165,10 @@ def filter_new_setups(scout: dict, traded: list[dict]) -> list[str]:
 def _research_manifest(*, status: str, rc: int | None, reason: str,
                        tickers: list[str]) -> None:
     """Persist terminal research evidence so a timeout is never silent."""
+    # Never serialize a mock or otherwise invalid exit code into evidence.
+    if not isinstance(rc, int) or isinstance(rc, bool):
+        _log("research manifest skipped: exit code is not an integer")
+        return
     now = datetime.now(ET)
     try:
         write_manifest(

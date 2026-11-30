@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read-only local office viewer. Run: python3 scripts/agent_office.py"""
 import argparse
+import ipaddress
 import json
 import re
 import sys
@@ -356,6 +357,17 @@ class Handler(BaseHTTPRequestHandler):
                            "orders_submitted": 0, "entry_permission": "none"}
             body = json.dumps(payload).encode()
             mime = "application/json"
+        elif route == "/api/data-sources":
+            try:
+                from scripts.data_sources import matrix  # noqa: E402
+
+                payload = matrix(ROOT)
+            except Exception as exc:  # noqa: BLE001 - fail closed
+                payload = {"status": "unavailable",
+                           "reason": f"{type(exc).__name__}: {exc}",
+                           "orders_submitted": 0, "entry_permission": "none"}
+            body = json.dumps(payload).encode()
+            mime = "application/json"
         elif route == "/trading":
             body = (ROOT / "web/agent-office" / "trading.html").read_bytes()
             mime = "text/html"
@@ -409,9 +421,27 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8766)
+    parser.add_argument("--host", default="127.0.0.1",
+                        help="bind address; default is loopback only")
+    parser.add_argument("--allow-remote", action="store_true",
+                        help="required for any non-loopback bind; wildcard is refused")
     args = parser.parse_args()
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
-    print(f"Agent office: http://localhost:{args.port}", flush=True)
+    if args.host != "127.0.0.1" and not args.allow_remote:
+        print("REFUSED: non-loopback bind requires --allow-remote", flush=True)
+        raise SystemExit(2)
+    if args.allow_remote:
+        try:
+            if ipaddress.ip_address(args.host).is_unspecified:
+                print("REFUSED: wildcard bind is not permitted; use a specific "
+                      "interface IP", flush=True)
+                raise SystemExit(2)
+        except ValueError:
+            print("REFUSED: --host must be a literal IP address for remote bind",
+                  flush=True)
+            raise SystemExit(2)
+    server = ThreadingHTTPServer((args.host, args.port), Handler)
+    print(f"Agent office: http://{args.host}:{args.port} "
+          f"(remote_allowed={args.allow_remote})", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

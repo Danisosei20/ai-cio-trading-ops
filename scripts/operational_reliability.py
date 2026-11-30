@@ -13,7 +13,6 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from robinhood_tools.workflow_manifest import read_manifest
-from scripts.opportunity_analysis import _unavailable as _base_unavailable
 
 ET = ZoneInfo("America/New_York")
 WORKFLOWS = ("options-watch", "overnight", "flatten-verify",
@@ -54,6 +53,21 @@ def _load(path: Path | None) -> dict | None:
     return doc if isinstance(doc, dict) else None
 
 
+def _artifact_label(doc: dict | None, path: Path | None) -> dict | None:
+    """Attach a repo-relative source and as-of stamp to a loaded artifact."""
+    if doc is None:
+        return None
+    out = dict(doc)
+    try:
+        root = Path(__file__).resolve().parents[1]
+        out["source"] = str(path.resolve().relative_to(root)) if path else ""
+    except (ValueError, OSError):
+        out["source"] = str(path) if path else ""
+    out["as_of"] = (doc.get("generated_at") or doc.get("planned_at")
+                    or doc.get("as_of") or "")
+    return out
+
+
 def _measurements(root: Path) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for path in sorted((root / "outputs/shadow/research").glob("*/measurement.json")):
@@ -66,7 +80,11 @@ def _measurements(root: Path) -> dict[str, dict]:
         current = out.get(label)
         if current is None or str(doc.get("generated_at", "")) > str(
                 current.get("generated_at", "")):
-            out[label] = doc
+            try:
+                source = str(path.resolve().relative_to(Path(root).resolve()))
+            except (ValueError, OSError):
+                source = str(path)
+            out[label] = {**doc, "source": source, "as_of": doc.get("generated_at")}
     return out
 
 
@@ -114,10 +132,9 @@ def operational_reliability_payload(
     date = date or datetime.now(ET).date().isoformat()
     root = Path(root)
     manifests = {name: read_manifest(root, name, date) for name in WORKFLOWS}
-    if not any(manifests.values()):
-        return {**_base_unavailable("no workflow manifests"),
-                "workflows": {name: {"status": "NOT TESTED"} for name in WORKFLOWS},
-                "canonical_spec_version": SPEC_VERSION}
+    # Missing manifests are an evidence gap, not a reason to hide the rest of
+    # the readiness picture. Keep all sections present with explicit statuses.
+    no_manifests = not any(manifests.values())
     measures = _measurements(root)
     deployment_plan = _load(root / "docs/certification/"
                             "phase-8-8-deployment-plan.json") or {}
@@ -156,9 +173,11 @@ def operational_reliability_payload(
                 "evidence_complete": doc.get("evidence_complete"),
                 "decision": doc.get("decision"),
                 "error": doc.get("error", ""),
+                "source": doc.get("source"), "as_of": doc.get("as_of"),
             }
     return {
-        "status": ("degraded" if any(r["status"] == "FAILED" for r in rows)
+        "status": ("unavailable" if no_manifests else
+                   "degraded" if any(r["status"] == "FAILED" for r in rows)
                    else "ok"),
         "generated_at": datetime.now(ET).isoformat(),
         "session_date": date,
@@ -212,10 +231,14 @@ def operational_reliability_payload(
             "orders": "see dashboard Working Orders panel",
         },
         "deployment_readiness": {
-            "parity": _load(root / "docs/certification/phase-8-8-parity-data.json")
-                      or {"counts": {}},
-            "plan": _load(root / "docs/certification/phase-8-8-deployment-plan.json")
-                    or {"mode": "unavailable", "applied": False},
+            "parity": _artifact_label(
+                _load(root / "docs/certification/phase-8-8-parity-data.json"),
+                root / "docs/certification/phase-8-8-parity-data.json")
+                or {"counts": {}},
+            "plan": _artifact_label(
+                _load(root / "docs/certification/phase-8-8-deployment-plan.json"),
+                root / "docs/certification/phase-8-8-deployment-plan.json")
+                or {"mode": "unavailable", "applied": False},
             "owner_authorization": "required - no live checkout changes in this phase",
         },
         "research_observability": {
@@ -241,9 +264,10 @@ def operational_reliability_payload(
             "deployment_status": bool(deployment_plan.get("applied")),
             "rollback_available": _rollback_available(root, deployment_plan),
             "scheduler_logging": "unavailable - Operational log disabled",
-            "signal_expiration": _load(root / "docs/certification/"
-                                       "phase-8-9-signal-expiration.json")
-                                 or {"status": "NOT VERIFIED"},
+            "signal_expiration": _artifact_label(
+                _load(root / "docs/certification/phase-8-9-signal-expiration.json"),
+                root / "docs/certification/phase-8-9-signal-expiration.json")
+                or {"status": "NOT VERIFIED"},
             "strategy_validation": {
                 "spec_version": SPEC_VERSION,
                 "replay_status": "NOT VERIFIED - insufficient point-in-time data",
