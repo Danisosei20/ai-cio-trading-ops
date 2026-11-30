@@ -2,7 +2,7 @@
 
 **Status: DEPLOYMENT_READY_AWAITING_OWNER.** No operational file, scheduled task,
 host logging setting or owner work was modified. The live checkout remains at
-`a991398`; the reviewed worktree is at `1c5dc8c`.
+`a991398`; the reviewed worktree is at `6f5a91c` (build of PR #85).
 
 ## 1. Target and authorization
 
@@ -23,7 +23,7 @@ host logging setting or owner work was modified. The live checkout remains at
 - **24 DEPLOYMENT_REQUIRED, 2 MATCH (ADRs), 0 CONFLICT, 0 NOT_VERIFIED.**
 - No destination local modifications on any allowlist path; owner staged and
   untracked files are outside the allowlist and intact.
-- Six source hashes changed since Phase 8.8 because of Phase 8.9 work
+- Source hashes have changed since the Phase 8.8 plan because of subsequent Phase 8.9 work
   (`flatten_daytrades.py`, `overnight_pilot.py`, `operational_reliability.py`,
   `daily_reliability_rehearsal.py`, `champion_equiv_benchmark.py`,
   `web/agent-office/trading.html`). The allowlist itself is unchanged and exact.
@@ -58,6 +58,8 @@ rollback package tested in isolation.
 - No host-wide logging enabled.
 - No production post-deployment verification possible; therefore no
   `ACTUAL_SCHEDULER_VERIFIED` claim is made.
+
+The deployment helper pins `CERTIFIED_SOURCE_COMMIT=1c5dc8c`, so current worktree HEAD `6f5a91c` is refused by `--apply`; a new reviewed certification commit is required before deployment.
 
 ## 6. Owner actions required
 

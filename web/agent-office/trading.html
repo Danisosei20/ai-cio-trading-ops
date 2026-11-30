@@ -305,6 +305,7 @@
     <h2>Session Readiness &amp; Research Validity</h2>
     <div id="session-readiness-status" class="dim">Loading readiness state…</div>
     <div id="session-readiness-body"></div>
+    <div id="session-readiness-sources"></div>
     <div id="session-readiness-note" class="dim"></div>
   </section>
 
@@ -990,9 +991,9 @@
       var res = await fetch("/api/operational-reliability", { cache: "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status);
       var d = await res.json();
-      if (!d || d.status !== "ok") { unavailable(d && d.reason); return; }
-      statusEl.textContent = d.session_date + " · last failed: "
-        + ((d.last_failed || []).join(", ") || "none");
+      if (!d || !d.workflows) { unavailable(d && d.reason); return; }
+      statusEl.textContent = d.session_date + " · evidence: " + d.status
+        + " · last failed: " + ((d.last_failed || []).join(", ") || "none");
       var graph = d.research_graph || {};
       var research = d.research || {};
       var champ = research.champion_equivalent || {};
@@ -1007,6 +1008,7 @@
         ["Champion config digest", champ.config_digest],
         ["Champion config match", champ.config_match],
         ["Champion evidence complete", champ.evidence_complete],
+        ["Champion source", champ.source], ["Champion as-of", champ.as_of],
         ["Provider errors / tool calls", String(champ.provider_errors || 0) + " / " + String(champ.tool_calls || 0)],
         ["Graph stage", graph.stage], ["Graph error", graph.error || champ.error],
         ["Scheduler logging", sched.logging_coverage],
@@ -1060,7 +1062,9 @@
       var res = await fetch("/api/operational-reliability", { cache: "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status);
       var d = await res.json();
-      if (!d || d.status !== "ok") { statusEl.textContent = "data unavailable"; return; }
+      if (!d || !d.deployment_readiness) {
+        statusEl.textContent = "data unavailable"; return;
+      }
       var dep = d.deployment_readiness || {};
       var obs = d.research_observability || {};
       var lat = d.latency || {};
@@ -1071,6 +1075,9 @@
       var metrics = [
         ["Parity: deployment required", counts.DEPLOYMENT_REQUIRED],
         ["Parity: match", counts.MATCH],
+        ["Parity source", dep.parity && dep.parity.source],
+        ["Parity as-of", dep.parity && dep.parity.as_of],
+        ["Plan source", plan.source], ["Plan as-of", plan.as_of || plan.planned_at],
         ["Deployment applied", plan.applied],
         ["Deployment authorization", dep.owner_authorization],
         ["Champion tool calls attempted", (champ.tool_counts || {}).tool_calls],
@@ -1108,7 +1115,7 @@
       var res = await fetch("/api/operational-reliability", { cache: "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status);
       var d = await res.json();
-      if (!d || (d.status !== "ok" && d.status !== "degraded")) {
+      if (!d || !d.session_readiness) {
         statusEl.textContent = "data unavailable"; return;
       }
       var sr = d.session_readiness || {};
@@ -1121,6 +1128,7 @@
         ["Rollback available", sr.rollback_available],
         ["Scheduler logging", sr.scheduler_logging],
         ["Signal expiration verdict", exp.verdict || "NOT VERIFIED"],
+        ["Expiration source", exp.source], ["Expiration as-of", exp.as_of || exp.generated_at],
         ["Actionable at decision", counts.ACTIONABLE_AT_DECISION],
         ["Expired before decision", counts.EXPIRED_BEFORE_DECISION],
         ["Session cutoff exceeded", counts.SESSION_CUTOFF_EXCEEDED],
@@ -1144,6 +1152,30 @@
     }
   }
 
+  async function refreshDataSourceMatrix() {
+    var el = byId("session-readiness-sources");
+    if (!el) return;
+    try {
+      var res = await fetch("/api/data-sources", { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      var d = await res.json();
+      var rows = d.rows || [];
+      var html = "<table><thead><tr><th>Panel</th><th>Kind</th><th>Source</th>"
+        + "<th>As-of</th><th>Status</th></tr></thead><tbody>";
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        html += "<tr><td>" + esc(r.panel) + "</td><td>" + esc(r.kind)
+          + "</td><td>" + esc(r.source) + "</td><td>" + esc(r.as_of)
+          + "</td><td>" + esc(r.status + (r.stale ? " (STALE)" : "")) + "</td></tr>";
+      }
+      el.innerHTML = html + "</tbody></table>";
+    } catch (e) {
+      el.textContent = "data-source matrix unavailable";
+    }
+  }
+
+  refreshDataSourceMatrix();
+  setInterval(refreshDataSourceMatrix, REFRESH_MS);
   refreshSessionReadiness();
   setInterval(refreshSessionReadiness, REFRESH_MS);
   setInterval(refreshDeploymentReadiness, REFRESH_MS);
