@@ -384,7 +384,7 @@ def validate_paper_option_state(backend, occ_symbol: str) -> dict:
 def collect_market_analysis(symbol: str, market_data, *, now: datetime, earnings_date) -> dict:
     """Build technical evidence from read-only bars and existing math helpers."""
     from robinhood_tools.market_prices import market_regime
-    from robinhood_tools.signal_engine import ema
+    from robinhood_tools.signal_engine import latest_ema
 
     start = (now.astimezone(timezone.utc) - timedelta(days=5)).isoformat()
     bars = market_data.stock_bars(symbol, timeframe="5Min", start=start, limit=1000)
@@ -402,7 +402,7 @@ def collect_market_analysis(symbol: str, market_data, *, now: datetime, earnings
         "as_of": bars[-1].get("t"),
         "source": "alpaca-bars",
         "vwap": vwap,
-        "ema": {"ema_9": ema(closes, 9)[-1], "ema_21": ema(closes, 21)[-1]},
+        "ema": {"ema_9": latest_ema(closes, 9), "ema_21": latest_ema(closes, 21)},
         "poc": volume_peak[2],
         "supply_demand": {"supply": [max(highs[-20:])], "demand": [min(lows[-20:])]},
         "support_resistance": {"support": [min(lows[-20:])], "resistance": [max(highs[-20:])]},

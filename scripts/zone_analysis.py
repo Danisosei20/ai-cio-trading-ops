@@ -39,6 +39,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from robinhood_tools.signal_engine import latest_ema
+
 ET = ZoneInfo("America/New_York")
 ZONE_DIR = ROOT / "outputs" / "zones"
 NODE_MULTIPLIER = 1.5   # a bucket >= 1.5x mean volume is a supply/demand node
@@ -54,17 +56,6 @@ def _bucket_size(price: float) -> float:
         if price < threshold:
             return size
     return 10.0
-
-
-def _ema(closes: list[float], period: int) -> float | None:
-    """Exponential moving average of the close series (last value)."""
-    if not closes or len(closes) < period:
-        return None
-    k = 2.0 / (period + 1)
-    ema = closes[0]
-    for c in closes[1:]:
-        ema = c * k + ema * (1 - k)
-    return round(ema, 4)
 
 
 def _session_bars(bars, session: str):
@@ -120,8 +111,8 @@ def _session_profile(session_bars) -> dict:
             side = "demand" if bucket < poc else "supply"
             nodes[side].append({"price": bucket, "volume": round(volume)})
     closes = [float(r["Close"]) for _, r in session_bars.iterrows()]
-    ema_fast = _ema(closes, EMA_FAST)
-    ema_slow = _ema(closes, EMA_SLOW)
+    ema_fast = latest_ema(closes, EMA_FAST)
+    ema_slow = latest_ema(closes, EMA_SLOW)
     return {
         "poc": poc,
         "vah": hi,

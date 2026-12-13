@@ -5,7 +5,7 @@ import unittest
 
 from robinhood_tools.signal_engine import (atr, confidence_and_rating,
                                            confirmation_score, ema,
-                                           leadership_score, rsi)
+                                           latest_ema, leadership_score, rsi)
 
 
 def trend_bars(n: int = 120, drift: float = 1.0):
@@ -23,6 +23,15 @@ class SignalEngineTest(unittest.TestCase):
         self.assertIsNone(out[1])
         self.assertAlmostEqual(out[2], 2.0)
         self.assertGreater(out[4], out[3])
+
+    def test_latest_ema_warmup_and_parity(self):
+        closes = [100.0 + i for i in range(50)]
+        for period in (9, 21):
+            self.assertIsNone(latest_ema([], period))
+            self.assertIsNone(latest_ema(closes[:period - 1], period))
+            self.assertEqual(latest_ema(closes[:period], period),
+                             sum(closes[:period]) / period)
+            self.assertEqual(latest_ema(closes, period), ema(closes, period)[-1])
 
     def test_rsi_bounds(self):
         up = [100.0 + i for i in range(30)]

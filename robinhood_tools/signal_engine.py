@@ -26,6 +26,12 @@ def ema(values: list[float], length: int) -> list[float | None]:
     return out
 
 
+def latest_ema(values: list[float], length: int) -> float | None:
+    """Latest SMA-seeded EMA, or None until the window is full."""
+    series = ema(values, length)
+    return series[-1] if series else None
+
+
 def rsi(values: list[float], length: int = 14) -> float | None:
     if len(values) < length + 1:
         return None
